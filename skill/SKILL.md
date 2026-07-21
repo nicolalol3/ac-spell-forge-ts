@@ -4,21 +4,49 @@ description: >
   Create WotLK spells for AzerothCore using the AC Spell Forge (TSWoW datascripts to Spell.dbc).
   Use when the user asks to create, modify, or clone custom spells, spell.dbc, datascripts,
   or mentions ac-spell-forge-ts / AC spell forge / TSWoW spell tool.
+  If only given a GitHub link, read AGENTS.md in the repo root first to bootstrap from scratch.
 ---
 
 # TS Spell Creator for AzerothCore
 
 Companion to general AzerothCore modding skills. Use **this** skill for spells; use AC/C++ skills for modules, NPC SQL, addons.
 
-## Why this exists
+## First time / only a repo link?
 
-AI is bad at raw `Spell.dbc` editing. We don't migrate AC → TSWoW. We use TSWoW's **datascript compiler** as a sidecar: TypeScript in, `Spell.dbc` out, deploy to AzerothCore.
+**Read `AGENTS.md` in the repo root before anything else.**
 
-## Project root
+That file explains:
+- What is **in git** (wrapper scripts only) vs **not in git** (TSWoW repack ~2 GB, client, DBCs)
+- How to run `forge/scripts/install-tswow-repack.ps1` to download TSWoW automatically
+- Full bootstrap checklist through first successful build
 
-Clone https://github.com/nicolalol3/ac-spell-forge-ts and configure `forge/config.local.cmd`.
+Deep playbook: `docs/AGENT-BOOTSTRAP.md`
 
-## Mandatory workflow
+## Project
+
+https://github.com/nicolalol3/ac-spell-forge-ts
+
+## Bootstrap (agent runs this)
+
+```powershell
+git clone https://github.com/nicolalol3/ac-spell-forge-ts.git
+cd ac-spell-forge-ts
+powershell -ExecutionPolicy Bypass -File forge\scripts\install-tswow-repack.ps1
+forge\scripts\verify-install.cmd
+```
+
+Then create `forge/config.local.cmd` from example (ask human for WoW client, AC dbc, client patch paths).
+
+```bat
+copy forge\node.conf.example forge\tswow-install\node.conf
+mkdir forge\tswow-install\modules\acforge\datascripts
+xcopy /Y datascripts\examples\*.ts forge\tswow-install\modules\acforge\datascripts\
+forge\extract-luaxml.cmd
+forge\sync-dbc.cmd
+forge\run-build.cmd
+```
+
+## Mandatory spell workflow (after bootstrap)
 
 ### 1. Sync baseline (every session)
 
@@ -26,47 +54,36 @@ Clone https://github.com/nicolalol3/ac-spell-forge-ts and configure `forge/confi
 forge\sync-dbc.cmd
 ```
 
-Loads full server DBC set + overlays client patch `Spell.dbc` (user's latest custom file).
-
 ### 2. Write datascript
 
-Copy examples from `datascripts/examples/` into `forge/tswow-install/modules/acforge/datascripts/`.
+`forge/tswow-install/modules/acforge/datascripts/*.ts`
 
 ```ts
 import { std } from "wow/wotlk";
-
 export const MY_SPELL = std.Spells.create("acforge", "my-id", PARENT_SPELL_ID);
-MY_SPELL.Name.enGB.set("...");
 ```
 
-Clone-from-parent is the recommended pattern.
-
-### 3. Build (agent runs this)
+### 3. Build
 
 ```bat
 forge\run-build.cmd
 ```
 
-Do **not** use `--client-only` (skips server dataset DBC).  
-IDs: `forge/tswow-install/coredata/IDs.ts`
+Never `--client-only`. IDs: `forge/tswow-install/coredata/IDs.ts`
 
 ### 4. Ask user where to deploy
 
-**Never** auto-copy without asking. User picks destination:
-
 ```bat
-forge\apply-spell-dbc.cmd "THEIR_CHOSEN_PATH"
+forge\apply-spell-dbc.cmd "THEIR_PATH"
 ```
 
-Typical targets: client `DBFilesClient/`, server `dbc/`.
-
-### 5. Remind to restart worldserver and `.learn <id>`
+### 5. Restart worldserver, `.learn <id>`
 
 ## Scope
 
-**Spells only** for AC: DBC is portable; TSWoW SQL and livescripts are not.
+**Spells only** for AC. TSWoW SQL and livescripts are not portable.
 
 ## References
 
-- Repo README and `docs/SETUP.md`
-- TSWoW spell tutorial: https://tswow.github.io/tswow-wiki-0.12/introduction/05-custom-spell/
+- `AGENTS.md`, `docs/AGENT-BOOTSTRAP.md`
+- https://tswow.github.io/tswow-wiki-0.12/introduction/05-custom-spell/

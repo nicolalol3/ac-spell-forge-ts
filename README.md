@@ -5,6 +5,8 @@
 Public side project by a vibe coder — built **for fun**, not to prove anything to anyone.  
 If it helps you, cool. If it breaks, open an issue — that's why it's public.
 
+> **AI agents:** start at **[AGENTS.md](AGENTS.md)** — lists what is missing from git and how to bootstrap everything from scratch.
+
 ---
 
 ## Why this exists
@@ -44,7 +46,15 @@ So this forge is intentionally scoped to **spell DBC generation** — the one wo
 
 ## Quick start
 
-1. **Install TSWoW repack** into `forge/tswow-install/` — see [docs/SETUP.md](docs/SETUP.md)
+**Humans:** follow steps below.  
+**AI agents:** read [AGENTS.md](AGENTS.md) first, then [docs/AGENT-BOOTSTRAP.md](docs/AGENT-BOOTSTRAP.md).
+
+1. **Install TSWoW repack** into `forge/tswow-install/`:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File forge\scripts\install-tswow-repack.ps1
+   forge\scripts\verify-install.cmd
+   ```
+   Manual alternative: [docs/SETUP.md](docs/SETUP.md)
 2. **Copy** `forge/config.example.cmd` → `forge/config.local.cmd` and set your paths
 3. **Copy** `datascripts/examples/*.ts` → `forge/tswow-install/modules/acforge/datascripts/`
 4. **Sync** baseline DBC (always before building):
@@ -74,26 +84,41 @@ One-time: `forge\extract-luaxml.cmd` if the build complains about missing luaxml
 ## Repo layout
 
 ```
+├── AGENTS.md               # AI entry point — what is / isn't in git, bootstrap checklist
 ├── README.md
 ├── skill/                  # Cursor agent skill (English)
 ├── forge/                  # Headless wrapper scripts (this repo)
+│   ├── scripts/
+│   │   ├── install-tswow-repack.ps1   # Download + extract TSWoW (not in git)
+│   │   └── verify-install.cmd
 │   ├── run-build.cmd
 │   ├── sync-dbc.cmd
 │   ├── apply-spell-dbc.cmd
 │   └── config.example.cmd
 ├── datascripts/examples/   # Example TypeScript spells
-└── docs/SETUP.md
+└── docs/
+    ├── SETUP.md            # Human setup
+    └── AGENT-BOOTSTRAP.md  # Full agent playbook
 ```
 
-**Not included** (too large / machine-specific): TSWoW repack, `node_modules`, MySQL data, extracted DBC/luaxml. You install those locally.
+**Not in git** (agents must install — see AGENTS.md):
+
+| Component | How to obtain |
+|-----------|---------------|
+| TSWoW repack (`forge/tswow-install/`) | `install-tswow-repack.ps1` or TSWoW releases |
+| WoW 3.3.5a client | User-provided |
+| AC server `dbc/` + client patch `Spell.dbc` | User paths in `config.local.cmd` |
+| Runtime: MySQL data, luaxml, built DBC | Created on first sync/build |
 
 ---
 
 ## Cursor / AI workflow
 
-See [`skill/SKILL.md`](skill/SKILL.md) for the agent skill.
+1. Read **[AGENTS.md](../AGENTS.md)** — mandatory if you only have the repo URL
+2. Run bootstrap: `install-tswow-repack.ps1` → `verify-install.cmd` → configure → `sync-dbc` → `run-build`
+3. Spell workflow: **[skill/SKILL.md](SKILL.md)** (also in `skill/` folder for Cursor install)
 
-Summary:
+Summary after bootstrap:
 
 1. Run `sync-dbc.cmd` before every session (keeps `Spell.dbc` baseline current).
 2. Write spells in TypeScript under `modules/acforge/datascripts/`.

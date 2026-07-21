@@ -1,5 +1,7 @@
 # Setup
 
+> **AI agents:** use [AGENT-BOOTSTRAP.md](AGENT-BOOTSTRAP.md) instead — it includes automated TSWoW install and the full missing-parts manifest.
+
 ## Requirements
 
 - Windows (TSWoW repack is Windows-first)
@@ -12,8 +14,17 @@
 
 ## 1. Install TSWoW repack
 
+**Automated (recommended):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File forge\scripts\install-tswow-repack.ps1
+forge\scripts\verify-install.cmd
+```
+
+**Manual:**
+
 1. Download the latest installer from [TSWoW releases](https://github.com/tswow/tswow/releases) (`tswow-installer-*.exe`).
-2. Extract with 7-Zip (or run the installer) so the contents land in:
+2. Extract with 7-Zip (the `.exe` is a 7z archive — no admin needed) so the inner `tswow-install/` folder lands at:
 
    ```
    forge/tswow-install/

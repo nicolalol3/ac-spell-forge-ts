@@ -1,8 +1,10 @@
 # Local path configuration (copy from config.example.cmd)
 forge/config.local.cmd
 
-# TSWoW runtime (install separately — see docs/SETUP.md)
+# TSWoW runtime (install via forge/scripts/install-tswow-repack.ps1)
 forge/tswow-install/
+forge/_downloads/
+forge/_extract/
 
 # Build artifacts / runtime data
 **/node_modules/

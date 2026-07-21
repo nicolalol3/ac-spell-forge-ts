@@ -1,0 +1,33 @@
+##############################
+# TSWoW node.conf (example)
+# Copy to forge/tswow-install/node.conf after installing the TSWoW repack.
+##############################
+
+# WoW client folder (no spaces). Used for luaxml extraction reference.
+Default.Client = "C:\\Games\\WoW335"
+
+Default.Realm = "default.realm"
+Default.Dataset = "default.dataset"
+Default.BuildType = "RelWithDebInfo"
+
+# Headless forge: do not auto-start game server/client
+AutoStart.Client = 0
+AutoStart.AuthServer = false
+AutoRestart.AuthServer = false
+AutoStart.LauncherServer = false
+AutoStart.Realms = []
+
+Database.UsePooling = false
+Database.MySQLExecutable = ""
+Database.HostedPort = 3310
+Database.Prefix = "acforge"
+
+Database.WorldSource = "localhost;3310;tswow;password"
+Database.WorldDest = "localhost;3310;tswow;password"
+Database.Auth = "localhost;3310;tswow;password"
+Database.Characters = "localhost;3310;tswow;password"
+
+Terminal.History = 100
+Terminal.DisplayTimestamps = true
+Terminal.DisplayNames = true
+Positions.WriteToClipboard = false

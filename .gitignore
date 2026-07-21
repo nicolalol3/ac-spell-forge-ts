@@ -1,0 +1,25 @@
+# Local path configuration (copy from config.example.cmd)
+forge/config.local.cmd
+
+# TSWoW runtime (install separately — see docs/SETUP.md)
+forge/tswow-install/
+
+# Build artifacts / runtime data
+**/node_modules/
+**/coredata/
+**/build/
+**/*.pid
+**/database/
+
+# Extracted client data
+**/dbc_source/
+**/dbc/
+**/luaxml/
+**/luaxml_source/
+**/maps/
+**/vmaps/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
